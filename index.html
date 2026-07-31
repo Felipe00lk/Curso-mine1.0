@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Curso de Minecraft — Do Zero ao Survival Pro</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --grass-top: #6cb54c;
+    --grass-side: #7a5230;
+    --dirt: #8b5a2b;
+    --stone: #7d7d7d;
+    --stone-dark: #4a4a4a;
+    --sky: #6fb6e8;
+    --sky-deep: #3a7fc1;
+    --gold: #f2c14e;
+    --gold-dark: #c9941f;
+    --ink: #1f2a1a;
+    --panel: #efe6d0;
+    --white: #fdfdf8;
+    --redstone: #c73e3e;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Rubik', sans-serif;
+    background: linear-gradient(180deg, var(--sky) 0%, var(--sky-deep) 55%, #2a5a91 100%);
+    color: var(--ink);
+    min-height:100vh;
+  }
+  .pixel{ font-family:'Press Start 2P', monospace; }
+
+  /* ambient blocky clouds */
+  .cloud{
+    position:absolute;
+    background: rgba(255,255,255,0.85);
+    box-shadow: 0 0 0 4px rgba(255,255,255,0.85);
+    image-rendering: pixelated;
+  }
+
+  header{
+    position:relative;
+    padding: 64px 20px 120px;
+    text-align:center;
+    overflow:hidden;
+  }
+  .cloud1{ width:80px;height:24px; top:40px; left:8%; border-radius:2px;}
+  .cloud2{ width:120px;height:28px; top:90px; right:10%; border-radius:2px;}
+  .cloud3{ width:60px;height:20px; top:150px; left:35%; border-radius:2px; opacity:0.7;}
+
+  h1.title{
+    font-size: clamp(22px, 4vw, 40px);
+    line-height:1.6;
+    color: var(--white);
+    text-shadow: 3px 3px 0 var(--grass-side), 6px 6px 0 rgba(0,0,0,0.25);
+    margin: 0 0 22px;
+    position:relative;
+  }
+  .subtitle{
+    font-size: 16px;
+    max-width: 560px;
+    margin: 0 auto;
+    color: var(--white);
+    opacity:0.95;
+    line-height:1.6;
+    font-weight:500;
+  }
+  .badge-row{
+    display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top: 28px;
+  }
+  .badge{
+    background: var(--panel);
+    border: 3px solid var(--ink);
+    padding: 8px 14px;
+    font-size: 11px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.3);
+  }
+
+  /* grass ground divider */
+  .ground{
+    height: 46px;
+    background:
+      repeating-linear-gradient(90deg, var(--grass-top) 0 24px, #5da33f 24px 48px);
+    position:relative;
+    box-shadow: inset 0 -10px 0 rgba(0,0,0,0.15);
+  }
+  .ground::after{
+    content:"";
+    position:absolute; left:0; right:0; bottom:-40px; height:40px;
+    background: repeating-linear-gradient(90deg, var(--dirt) 0 24px, #7a4a24 24px 48px);
+  }
+
+  main{
+    background: var(--dirt);
+    background-image: repeating-linear-gradient(90deg, #8b5a2b 0 24px, #7a4a24 24px 48px);
+    padding: 80px 20px 100px;
+  }
+
+  .modules-wrap{
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .section-label{
+    text-align:center;
+    color: var(--white);
+    font-size: 13px;
+    margin-bottom: 40px;
+    text-shadow: 2px 2px 0 rgba(0,0,0,0.3);
+    letter-spacing: 1px;
+  }
+
+  .modules{
+    display:grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+  }
+  @media (max-width: 800px){
+    .modules{ grid-template-columns: 1fr; }
+  }
+
+  .module-card{
+    background: var(--panel);
+    border: 4px solid var(--ink);
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.35);
+    padding: 22px 18px 26px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    transition: transform 0.15s ease;
+    cursor:pointer;
+  }
+  .module-card:hover{
+    transform: translate(-3px,-3px);
+    box-shadow: 9px 9px 0 rgba(0,0,0,0.35);
+  }
+  .slot{
+    width: 72px; height:72px;
+    background: var(--stone-dark);
+    border: 4px solid #2b2b2b;
+    display:flex; align-items:center; justify-content:center;
+    font-size: 32px;
+    margin-bottom: 16px;
+    box-shadow: inset 0 0 0 4px #5a5a5a;
+  }
+  .module-name{
+    font-size: 13px;
+    line-height:1.7;
+    margin-bottom: 10px;
+    min-height: 40px;
+  }
+  .module-desc{
+    font-size: 13px;
+    color: #3a3323;
+    line-height:1.5;
+    margin-bottom: 18px;
+  }
+  .price{
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--gold-dark);
+    margin-bottom: 16px;
+  }
+  .buy-btn{
+    font-family:'Press Start 2P', monospace;
+    font-size: 11px;
+    background: var(--gold);
+    border: 3px solid var(--ink);
+    color: var(--ink);
+    padding: 12px 16px;
+    cursor:pointer;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.4);
+    width:100%;
+  }
+  .buy-btn:hover{ background:#ffd873; }
+  .buy-btn:active{ transform: translate(2px,2px); box-shadow:1px 1px 0 rgba(0,0,0,0.4); }
+
+  .bundle{
+    max-width: 620px;
+    margin: 48px auto 0;
+    background: var(--stone-dark);
+    border: 4px solid #2b2b2b;
+    box-shadow: 6px 6px 0 rgba(0,0,0,0.35);
+    padding: 24px;
+    text-align:center;
+    color: var(--white);
+  }
+  .bundle .price{ color: var(--gold); }
+  .bundle-title{ font-size:13px; margin-bottom:10px;}
+  .bundle .buy-btn{ background: var(--redstone); color:var(--white); }
+  .bundle .buy-btn:hover{ background:#e05252; }
+
+  /* modal */
+  .overlay{
+    position:fixed; inset:0; background: rgba(0,0,0,0.6);
+    display:none; align-items:center; justify-content:center; z-index:50;
+    padding: 16px;
+  }
+  .overlay.active{ display:flex; }
+  .modal{
+    background: var(--panel);
+    border: 5px solid var(--ink);
+    box-shadow: 8px 8px 0 rgba(0,0,0,0.4);
+    max-width: 420px; width:100%;
+    padding: 26px 22px;
+    position:relative;
+  }
+  .modal-close{
+    position:absolute; top:10px; right:10px;
+    background:var(--redstone); color:white; border:2px solid var(--ink);
+    width:28px; height:28px; cursor:pointer; font-family:'Press Start 2P';
+    font-size:10px;
+  }
+  .modal h3{
+    font-size: 13px; margin: 6px 0 18px; text-align:center;
+  }
+  .modal-price{
+    text-align:center; font-size:24px; font-weight:900; color: var(--gold-dark); margin-bottom:20px;
+  }
+  .pay-options{ display:flex; flex-direction:column; gap:12px; }
+  .pay-btn{
+    font-family:'Rubik', sans-serif; font-weight:700; font-size:14px;
+    border: 3px solid var(--ink); padding: 12px; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; gap:8px;
+    box-shadow: 3px 3px 0 rgba(0,0,0,0.35);
+    background: var(--white);
+  }
+  .pay-btn:hover{ transform: translate(-1px,-1px); box-shadow:4px 4px 0 rgba(0,0,0,0.35); }
+  .pay-btn.pix{ background:#e8f9f1; }
+  .pay-btn.mp{ background:#dceeff; }
+
+  .modal-note{
+    font-size: 11px; color:#5a5240; margin-top:18px; line-height:1.6; text-align:center;
+  }
+
+  .confirm-screen{ display:none; text-align:center; }
+  .confirm-screen.active{ display:block; }
+  .confirm-icon{ font-size:40px; margin-bottom:10px;}
+  .confirm-screen p{ font-size:13px; line-height:1.7; color:#3a3323; }
+
+  /* formulário de dados do comprador */
+  .form-screen{ display:none; }
+  .form-screen.active{ display:block; }
+  .form-field{ margin-bottom: 14px; text-align:left; }
+  .form-field label{
+    display:block; font-size: 11px; font-weight:700; margin-bottom:6px; color:#3a3323;
+  }
+  .form-field input, .form-field select{
+    width:100%; padding: 10px; border: 3px solid var(--ink); font-family:'Rubik', sans-serif;
+    font-size:14px; background: var(--white);
+  }
+  .contact-toggle{
+    display:flex; gap:8px; margin-bottom: 10px;
+  }
+  .toggle-btn{
+    flex:1; padding: 9px; border: 3px solid var(--ink); background: var(--white);
+    font-family:'Rubik', sans-serif; font-weight:700; font-size:12px; cursor:pointer;
+  }
+  .toggle-btn.selected{ background: var(--gold); }
+  .form-error{
+    color: var(--redstone); font-size: 11px; margin-top: -6px; margin-bottom: 12px; display:none;
+  }
+
+  footer{
+    background: var(--stone-dark);
+    color: var(--white);
+    text-align:center;
+    padding: 26px 16px;
+    font-size: 12px;
+    line-height:1.8;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="cloud cloud1"></div>
+  <div class="cloud cloud2"></div>
+  <div class="cloud cloud3"></div>
+  <h1 class="title pixel">CURSO DE MINECRAFT</h1>
+  <p class="subtitle">Aprenda a construir, sobreviver e dominar o multiplayer — do zero até o nível avançado, em 3 módulos práticos.</p>
+  <div class="badge-row">
+    <div class="badge pixel">📹 AULAS EM VÍDEO</div>
+    <div class="badge pixel">♾️ ACESSO VITALÍCIO</div>
+    <div class="badge pixel">💬 SUPORTE DIRETO</div>
+  </div>
+</header>
+
+<div class="ground"></div>
+
+<main>
+  <div class="modules-wrap">
+    <p class="section-label pixel">ESCOLHA SEU MÓDULO</p>
+
+    <div class="modules">
+      <div class="module-card" onclick="openModal('Módulo 1: Primeiros Passos', 47)">
+        <div class="slot">🌳</div>
+        <div class="module-name pixel">MÓDULO 1<br>PRIMEIROS PASSOS</div>
+        <div class="module-desc">Sobrevivência básica, coleta de recursos, crafting essencial e sua primeira casa segura.</div>
+        <div class="price">R$ 47</div>
+        <button class="buy-btn">COMPRAR</button>
+      </div>
+
+      <div class="module-card" onclick="openModal('Módulo 2: Construções e Redstone', 67)">
+        <div class="slot">🧱</div>
+        <div class="module-name pixel">MÓDULO 2<br>CONSTRUÇÕES E REDSTONE</div>
+        <div class="module-desc">Técnicas de construção, farms automáticas e os fundamentos de redstone.</div>
+        <div class="price">R$ 67</div>
+        <button class="buy-btn">COMPRAR</button>
+      </div>
+
+      <div class="module-card" onclick="openModal('Módulo 3: Survival Avançado e Multiplayer', 97)">
+        <div class="slot">⚔️</div>
+        <div class="module-name pixel">MÓDULO 3<br>SURVIVAL AVANÇADO</div>
+        <div class="module-desc">Nether, End, PvP básico e como jogar e se organizar em servidores multiplayer.</div>
+        <div class="price">R$ 97</div>
+        <button class="buy-btn">COMPRAR</button>
+      </div>
+    </div>
+
+    <div class="bundle">
+      <div class="bundle-title pixel">PACOTE COMPLETO — OS 3 MÓDULOS</div>
+      <div class="price">R$ 159 <span style="font-size:13px; color:#ccc; font-weight:400;">(em vez de R$ 211)</span></div>
+      <button class="buy-btn" onclick="openModal('Pacote Completo (3 Módulos)', 159)">QUERO O PACOTE COMPLETO</button>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>Dúvidas? Fala com a gente pelo WhatsApp antes de comprar.<br>© Curso de Minecraft — todos os direitos reservados.</p>
+</footer>
+
+<!-- MODAL DE PAGAMENTO -->
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">X</button>
+
+    <div class="form-screen active" id="formScreen">
+      <h3 class="pixel" id="modalModuleNameForm">MÓDULO</h3>
+      <div class="modal-price" id="modalPriceForm">R$ 0</div>
+
+      <div class="form-field">
+        <label>Seu nome</label>
+        <input type="text" id="buyerName" placeholder="Ex: João Silva">
+      </div>
+
+      <div class="form-field">
+        <label>Seu estado</label>
+        <select id="buyerState">
+          <option value="">Selecione...</option>
+          <option>AC</option><option>AL</option><option>AP</option><option>AM</option>
+          <option>BA</option><option>CE</option><option>DF</option><option>ES</option>
+          <option>GO</option><option>MA</option><option>MT</option><option>MS</option>
+          <option>MG</option><option>PA</option><option>PB</option><option>PR</option>
+          <option>PE</option><option>PI</option><option>RJ</option><option>RN</option>
+          <option>RS</option><option>RO</option><option>RR</option><option>SC</option>
+          <option>SP</option><option>SE</option><option>TO</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label>Como prefere ser contatado?</label>
+        <div class="contact-toggle">
+          <button type="button" class="toggle-btn selected" id="btnToggleEmail" onclick="setContactType('email')">📧 E-mail</button>
+          <button type="button" class="toggle-btn" id="btnToggleTel" onclick="setContactType('tel')">📱 Celular</button>
+        </div>
+        <input type="text" id="buyerContact" placeholder="seuemail@exemplo.com">
+      </div>
+
+      <div class="form-error" id="formError">Preenche todos os campos antes de continuar, por favor.</div>
+
+      <button class="buy-btn" onclick="submitForm()">CONTINUAR PARA PAGAMENTO</button>
+      <p class="modal-note">Esses dados são usados só para te enviar o link de acesso ao curso depois da compra.</p>
+    </div>
+
+    <div id="paymentScreen">
+      <h3 class="pixel" id="modalModuleName">MÓDULO</h3>
+      <div class="modal-price" id="modalPrice">R$ 0</div>
+      <div class="pay-options">
+        <button class="pay-btn pix" onclick="goToPayment('pix')">💠 Pagar com Pix</button>
+        <button class="pay-btn mp" onclick="goToPayment('mp')">💳 Pagar com Mercado Pago</button>
+      </div>
+      <p class="modal-note">Depois de confirmado o pagamento, o link de acesso ao curso (Google Drive) é enviado por e-mail/WhatsApp para o contato que você cadastrou.</p>
+    </div>
+
+    <div class="confirm-screen" id="confirmScreen">
+      <div class="confirm-icon">✅</div>
+      <h3 class="pixel">PAGAMENTO EM ANÁLISE</h3>
+      <p>Assim que a confirmação chegar, você recebe o link das aulas automaticamente. Isso costuma levar só alguns minutos.</p>
+      <button class="buy-btn" style="margin-top:16px;" onclick="closeModal()">FECHAR</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const OWNER_EMAIL = 'aleatorioanonimo11lk@gmail.com';
+  let currentModule = '';
+  let currentPrice = 0;
+  let contactType = 'email';
+
+  function setContactType(type){
+    contactType = type;
+    document.getElementById('btnToggleEmail').classList.toggle('selected', type === 'email');
+    document.getElementById('btnToggleTel').classList.toggle('selected', type === 'tel');
+    const input = document.getElementById('buyerContact');
+    input.placeholder = type === 'email' ? 'seuemail@exemplo.com' : '(99) 99999-9999';
+    input.value = '';
+  }
+
+  function openModal(name, price){
+    currentModule = name;
+    currentPrice = price;
+
+    document.getElementById('modalModuleNameForm').innerText = name.toUpperCase();
+    document.getElementById('modalPriceForm').innerText = 'R$ ' + price;
+    document.getElementById('modalModuleName').innerText = name.toUpperCase();
+    document.getElementById('modalPrice').innerText = 'R$ ' + price;
+
+    // reset form
+    document.getElementById('buyerName').value = '';
+    document.getElementById('buyerState').value = '';
+    document.getElementById('buyerContact').value = '';
+    setContactType('email');
+    document.getElementById('formError').style.display = 'none';
+
+    document.getElementById('formScreen').classList.add('active');
+    document.getElementById('paymentScreen').style.display = 'none';
+    document.getElementById('confirmScreen').classList.remove('active');
+    document.getElementById('overlay').classList.add('active');
+  }
+
+  function closeModal(){
+    document.getElementById('overlay').classList.remove('active');
+  }
+
+  function submitForm(){
+    const name = document.getElementById('buyerName').value.trim();
+    const state = document.getElementById('buyerState').value;
+    const contact = document.getElementById('buyerContact').value.trim();
+
+    if(!name || !state || !contact){
+      document.getElementById('formError').style.display = 'block';
+      return;
+    }
+
+    // guarda os dados pra usar no e-mail de aviso
+    window._buyerData = { name, state, contact, contactType };
+
+    document.getElementById('formScreen').classList.remove('active');
+    document.getElementById('paymentScreen').style.display = 'block';
+  }
+
+  function goToPayment(method){
+    // ⚠️ Troque as URLs abaixo pelos seus links reais de pagamento
+    // (link de cobrança Pix ou link de checkout do Mercado Pago)
+    const links = {
+      pix: 'https://www.exemplo.com/pix-link-aqui',
+      mp: 'https://www.exemplo.com/mercadopago-link-aqui'
+    };
+
+    const d = window._buyerData || {};
+    const contactLabel = d.contactType === 'email' ? 'E-mail' : 'Celular';
+
+    // monta um e-mail pré-preenchido avisando você sobre o pedido
+    const subject = 'Novo pedido - ' + currentModule;
+    const body =
+      'Módulo: ' + currentModule + '\n' +
+      'Valor: R$ ' + currentPrice + '\n' +
+      'Nome do comprador: ' + d.name + '\n' +
+      'Estado: ' + d.state + '\n' +
+      contactLabel + ' para envio do link: ' + d.contact + '\n' +
+      'Forma de pagamento escolhida: ' + (method === 'pix' ? 'Pix' : 'Mercado Pago');
+
+    const mailtoLink = 'mailto:' + OWNER_EMAIL +
+      '?subject=' + encodeURIComponent(subject) +
+      '&body=' + encodeURIComponent(body);
+
+    // abre o app de e-mail do comprador já com o aviso pronto pra você
+    window.location.href = mailtoLink;
+
+    // Em produção, também pode abrir o link de pagamento real:
+    // window.open(links[method], '_blank');
+
+    document.getElementById('paymentScreen').style.display = 'none';
+    document.getElementById('confirmScreen').classList.add('active');
+  }
+</script>
+
+</body>
+</html>
